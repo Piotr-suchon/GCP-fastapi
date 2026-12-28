@@ -25,7 +25,6 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 # Initialize Firestore
 db = firestore.Client(
-        project=GCP_PROJECT_ID,
         database="equipment-api"
     )
 
