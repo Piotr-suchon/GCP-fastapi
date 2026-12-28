@@ -23,8 +23,12 @@ from reportlab.platypus import (
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
+# Initialize Firestore
+db = firestore.Client(
+        project=GCP_PROJECT_ID,
+        database="equipment-api"
+    )
 
-db = firestore.Client()
 storage_client = storage.Client()
 
 jobs_bucket = storage_client.bucket(
