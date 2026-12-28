@@ -26,7 +26,10 @@ app = FastAPI(title="Equipment Rental API")
 
 
 # Initialize Firestore
-db = firestore.Client(project=GCP_PROJECT_ID)
+db = firestore.Client(
+        project=GCP_PROJECT_ID,
+        database="equipment-api"
+    )
 
 
 # Initialize repositories
