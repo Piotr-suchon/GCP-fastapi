@@ -6,9 +6,9 @@ from decimal import Decimal
 
 from fastapi import HTTPException
 
-from api.app.models.reservation import ReservationCreate
-from api.app.repositories.reservation_repository import ReservationRepository
-from api.app.services.storage_service import StorageService
+from app.models.reservation import ReservationCreate
+from app.repositories.reservation_repository import ReservationRepository
+from app.services.storage_service import StorageService
 
 
 class ReservationService:

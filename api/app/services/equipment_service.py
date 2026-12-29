@@ -2,9 +2,9 @@ from datetime import date
 
 from fastapi import HTTPException, UploadFile
 
-from api.app.models.equipment import EquipmentCreate
-from api.app.repositories.equipment_repository import EquipmentRepository
-from api.app.services.storage_service import StorageService
+from app.models.equipment import EquipmentCreate
+from app.repositories.equipment_repository import EquipmentRepository
+from app.services.storage_service import StorageService
 
 
 class EquipmentService:

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 
-from api.app.models.reservation import ReservationCreate
-from api.app.services.reservation_service import ReservationService
-from api.app.security.auth import get_reservation_token
+from app.models.reservation import ReservationCreate
+from app.services.reservation_service import ReservationService
+from app.security.auth import get_reservation_token
 
 
 def create_router(service: ReservationService) -> APIRouter:

@@ -6,7 +6,7 @@ from fastapi.security import (
     HTTPAuthorizationCredentials
 )
 
-from api.app.config import EMPLOYEE_TOKEN
+from app.config import EMPLOYEE_TOKEN
 
 
 employee_security = HTTPBearer(

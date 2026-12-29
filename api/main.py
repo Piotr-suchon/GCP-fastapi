@@ -4,22 +4,22 @@ import uvicorn
 from fastapi import FastAPI
 from google.cloud import firestore
 
-from api.app.config import (
+from app.config import (
     GCP_PROJECT_ID,
     GCS_IMAGES_BUCKET,
     GCS_REPORTS_BUCKET,
     SIGNING_SERVICE_ACCOUNT
 )
 
-from api.app.repositories.equipment_repository import EquipmentRepository
-from api.app.repositories.reservation_repository import ReservationRepository
+from app.repositories.equipment_repository import EquipmentRepository
+from app.repositories.reservation_repository import ReservationRepository
 
-from api.app.services.equipment_service import EquipmentService
-from api.app.services.reservation_service import ReservationService
-from api.app.services.storage_service import StorageService
+from app.services.equipment_service import EquipmentService
+from app.services.reservation_service import ReservationService
+from app.services.storage_service import StorageService
 
-from api.app.controllers.equipment_controller import create_router as equipment_router
-from api.app.controllers.reservation_controller import create_router as reservation_router
+from app.controllers.equipment_controller import create_router as equipment_router
+from app.controllers.reservation_controller import create_router as reservation_router
 
 
 app = FastAPI(title="Equipment Rental API")

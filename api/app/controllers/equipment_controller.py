@@ -2,9 +2,9 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 
-from api.app.models.equipment import EquipmentCreate
-from api.app.services.equipment_service import EquipmentService
-from api.app.security.auth import verify_employee
+from app.models.equipment import EquipmentCreate
+from app.services.equipment_service import EquipmentService
+from app.security.auth import verify_employee
 
 
 def create_router(service: EquipmentService) -> APIRouter:
