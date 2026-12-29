@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+python-multipart
+email-validator
+google-cloud-firestore
+google-cloud-storage
+google-auth
+pillow
