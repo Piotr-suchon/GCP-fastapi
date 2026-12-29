@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wypożyczalnia sprzętu</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #f1f5f9;
+        color: #172033;
+        font: 15px system-ui
+    }
+
+    header {
+        background: #172033;
+        color: white;
+        padding: 24px max(5%, calc((100% - 1100px)/2))
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 16px
+    }
+
+    section {
+        background: white;
+        border: 1px solid #dce3eb;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 18px
+    }
+
+    h1,
+    h2,
+    h3 {
+        margin: 0 0 16px
+    }
+
+    label {
+        display: grid;
+        gap: 5px;
+        font-weight: 600;
+        flex: 1;
+        min-width: 150px
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+        font: inherit;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        min-width: 0
+    }
+
+    button {
+        background: #2563eb;
+        color: white;
+        border: 0;
+        cursor: pointer;
+        font-weight: 600
+    }
+
+    button:disabled {
+        opacity: .5
+    }
+
+    form,
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end
+    }
+
+    textarea {
+        width: 100%
+    }
+
+    #items {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+        margin-top: 18px
+    }
+
+    .item {
+        border: 1px solid #dce3eb;
+        border-radius: 10px;
+        overflow: hidden;
+        padding: 14px
+    }
+
+    .item img {
+        width: 100%;
+        height: 160px;
+        object-fit: contain;
+        background: #f8fafc
+    }
+
+    .item button {
+        width: 100%
+    }
+
+    pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f1f5f9;
+        padding: 12px;
+        border-radius: 7px
+    }
+
+    small {
+        color: #64748b
+    }
+
+    a {
+        color: #2563eb
+    }
+
+    #notice {
+        white-space: pre-wrap;
+        color: #b91c1c
+    }
+
+    nav {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 18px
+    }
+
+    nav button {
+        background: #334155
+    }
+
+    [hidden] {
+        display: none !important
+    }
+</style>
+<header>
+    <h1>Wypożyczalnia sprzętu</h1>
+    <div>System rezerwacji · GCP / FastAPI</div>
+</header>
+<main>
+    <section>
+        <form id="config"><label>Adres API<input id="base" type="url" required
+                    value="http://localhost:8080"></label><button>Połącz</button></form>
+        <p id="notice" role="status"></p>
+    </section>
+    <nav><button id="clientTab">Panel klienta</button><button id="employeeTab">Panel pracownika</button></nav>
+    <div id="client">
+        <section>
+            <h2>Dostępny sprzęt</h2>
+            <form id="search"><label>Od<input type="date" id="from"></label><label>Do<input type="date"
+                        id="to"></label><button>Sprawdź dostępność</button><button type="button" id="all">Cały
+                    sprzęt</button></form>
+            <div id="items"></div>
+        </section>
+        <section id="booking">
+            <h2>Rezerwacja</h2>
+            <form id="reserve"><label>ID sprzętu<input id="equipment" required></label><label>Od<input id="start"
+                        type="date" required></label><label>Do<input id="end" type="date"
+                        required></label><label>E-mail<input id="email" type="email"
+                        required></label><button>Zarezerwuj</button></form>
+            <p id="estimate"></p>
+            <pre id="receipt" hidden></pre>
+        </section>
+        <section>
+            <h2>Potwierdzenie rezerwacji</h2>
+            <form id="lookup"><label>ID rezerwacji<input id="rid" required></label><label>Token rezerwacji<input
+                        id="rtoken" required type="password"></label><button>Sprawdź / pobierz PDF</button></form>
+            <pre id="details" hidden></pre><a id="pdf" hidden target="_blank" rel="noopener noreferrer">Otwórz
+                potwierdzenie PDF</a>
+        </section>
+    </div>
+    <div id="employee" hidden>
+        <section>
+            <h2>Panel pracownika</h2><label>Employee Token<input id="etoken" type="password" autocomplete="off"></label>
+        </section>
+        <section>
+            <h2>Dodaj sprzęt</h2>
+            <form id="add"><label>Nazwa<input id="name" required></label><label>Cena za dzień (PLN)<input id="price"
+                        type="number" min="0.01" step="0.01" required></label><label style="flex-basis:100%">Dodatkowe
+                    parametry (JSON)<textarea id="extra" rows="4"
+                        placeholder='{"moc":"1700W","tarcza":"235mm"}'></textarea></label><button>Dodaj sprzęt</button>
+            </form>
+            <pre id="added" hidden></pre>
+        </section>
+        <section>
+            <h2>Dodaj zdjęcie</h2>
+            <form id="upload"><label>ID sprzętu<input id="imageid" required></label><label>Zdjęcie<input id="image"
+                        type="file" accept="image/*" required></label><button>Prześlij zdjęcie</button></form>
+            <pre id="uploaded" hidden></pre>
+        </section>
+    </div>
+</main>
+<script>
+    const $ = id => document.getElementById(id); let equipmentList = []; const money = v => Number(v).toLocaleString('pl-PL', { style: 'currency', currency: 'PLN' }); const show = (id, data) => { $(id).hidden = false; $(id).textContent = JSON.stringify(data, null, 2) }; const safeUrl = s => { try { const u = new URL(s); return ['http:', 'https:'].includes(u.protocol) ? u.href : null } catch { return null } };
+    async function api(path, { method = 'GET', body, token } = {}) { const headers = {}; if (token) headers.Authorization = 'Bearer ' + token; if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body) } const target = $('base').value.trim().replace(/\/+$/, ''); if (!safeUrl(target)) throw Error('Nieprawidłowy adres API'); const r = await fetch('/proxy?' + new URLSearchParams({ base: target, path }), { method, headers, body }); const data = await r.json(); if (!r.ok) throw Error(typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail ?? data)); return data }
+    function bind(id, fn) { $(id).addEventListener('submit', async e => { e.preventDefault(); $('notice').textContent = ''; const b = e.submitter; if (b) b.disabled = true; try { await fn() } catch (err) { $('notice').textContent = err.message } finally { if (b) b.disabled = false } }) }
+    function dates(a, b) { if (!a || !b || b < a) throw Error('Podaj prawidłowy zakres dat'); return { from: a, to: b } }
+    async function load(filter = false) { let q = ''; if (filter) q = '?' + new URLSearchParams(dates($('from').value, $('to').value)); equipmentList = await api('/equipment' + q); const root = $('items'); root.replaceChildren(); if (!equipmentList.length) root.textContent = 'Brak dostępnego sprzętu.'; for (const item of equipmentList) { const card = document.createElement('article'); card.className = 'item'; const img = safeUrl(item.image_url); if (img) { const el = document.createElement('img'); el.src = img; el.alt = item.name; card.append(el) } const h = document.createElement('h3'); h.textContent = item.name; card.append(h); const p = document.createElement('p'); p.textContent = money(item.daily_price) + ' / dzień'; card.append(p); for (const [k, v] of Object.entries(item)) { if (['id', 'name', 'daily_price', 'image_url'].includes(k)) continue; const line = document.createElement('p'); line.textContent = k + ': ' + (typeof v === 'object' ? JSON.stringify(v) : v); card.append(line) } const b = document.createElement('button'); b.textContent = 'Zarezerwuj'; b.onclick = () => { $('equipment').value = item.id; $('start').value = $('from').value; $('end').value = $('to').value; estimate(); $('booking').scrollIntoView({ behavior: 'smooth' }) }; card.append(b); root.append(card) } }
+    function estimate() { const item = equipmentList.find(x => x.id === $('equipment').value); const n = (Date.parse($('end').value) - Date.parse($('start').value)) / 86400000 + 1; $('estimate').textContent = item && n > 0 ? 'Szacowana cena: ' + money(n * Number(item.daily_price)) : '' } for (const id of ['start', 'end', 'equipment']) $(id).addEventListener('input', estimate);
+    bind('config', () => load()); bind('search', () => load(true)); $('all').onclick = () => load().catch(e => $('notice').textContent = e.message); bind('reserve', async () => { const data = await api('/reservations', { method: 'POST', body: { equipment_id: $('equipment').value, email: $('email').value, ...dates($('start').value, $('end').value) } }); show('receipt', data); $('rid').value = data.id; $('rtoken').value = data.token; $('pdf').hidden = true; $('details').hidden = true }); bind('lookup', async () => { $('pdf').hidden = true; const data = await api('/reservations/' + encodeURIComponent($('rid').value), { token: $('rtoken').value }); show('details', data); const url = safeUrl(data.pdf_url); if (url) { $('pdf').href = url; $('pdf').hidden = false } else $('notice').textContent = 'PDF nie jest jeszcze gotowy. Spróbuj ponownie za chwilę.' });
+    function employeeToken() { const t = $('etoken').value.trim(); if (!t) throw Error('Podaj token pracownika'); return t } bind('add', async () => { const extra = JSON.parse($('extra').value || '{}'); if (!extra || typeof extra !== 'object' || Array.isArray(extra)) throw Error('Parametry muszą być obiektem JSON'); const data = await api('/equipment', { method: 'POST', token: employeeToken(), body: { ...extra, name: $('name').value, daily_price: $('price').value } }); show('added', data); $('imageid').value = data.id }); bind('upload', async () => { const body = new FormData(); body.append('image', $('image').files[0]); show('uploaded', await api('/equipment/' + encodeURIComponent($('imageid').value) + '/image', { method: 'POST', token: employeeToken(), body })) }); $('clientTab').onclick = () => { $('client').hidden = false; $('employee').hidden = true }; $('employeeTab').onclick = () => { $('client').hidden = true; $('employee').hidden = false };
+</script>
+
+</html>
